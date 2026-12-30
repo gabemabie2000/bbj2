@@ -156,7 +156,7 @@ void changeAnimSprites( u8 anim_frame, u8 num_players ){
     // para todos los jugadores
     for( a = 0; a < num_players; a++ ){
 
-        // el jugador está activo, animo el sprite
+        // el jugador estÃ¡ activo, animo el sprite
         if( player[a].state > 0 && player[a].state < 5 ){
             if( player[a].dir == 0 )
                 player[a].sprite.tile_attr = TILE_ATTR_FULL(PAL1, 1, 1, 1, tile_player_pos+a*4+anim_frame*16);
@@ -351,7 +351,51 @@ void updatePosPlayers( u8 num_players ){
 // cambia la DIRECCION de los jugadores con el pad
 //
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+static void setAbsolutePlayerDirection( u8 player_index, unsigned int keys ){
+    u8 requested_dir = 0;
+    unsigned int direction_keys = keys & (SEGA_CTRL_UP | SEGA_CTRL_RIGHT | SEGA_CTRL_DOWN | SEGA_CTRL_LEFT);
+
+    if( player[player_index].state > 0 && player[player_index].state < 5 ){
+        if( direction_keys == 0 ){
+            player[player_index].joy_press = 0;
+        }
+        else if( !player[player_index].joy_press ){
+            if( keys & SEGA_CTRL_UP )
+                requested_dir = 0;
+            else if( keys & SEGA_CTRL_RIGHT )
+                requested_dir = 1;
+            else if( keys & SEGA_CTRL_DOWN )
+                requested_dir = 2;
+            else
+                requested_dir = 3;
+
+            // Ignore direct 180-degree reversals into the player's own trail.
+            if( requested_dir != ((player[player_index].dir + 2) & 3) )
+                player[player_index].new_dir = requested_dir;
+
+            player[player_index].joy_press = 1;
+        }
+    }
+}
+
 void changeDirPlayers( u8 num_players, u8 num_human_players ){
+
+    unsigned int keys_pad1 = 0, keys_pad2 = 0;
+
+    // In one- and two-human-player games, use absolute four-way controls.
+    if( num_human_players <= 2 ){
+        keys_pad1 = get_pad(0) & SEGA_CTRL_BUTTONS;
+        setAbsolutePlayerDirection( 0, keys_pad1 );
+
+        if( num_human_players == 2 ){
+            keys_pad2 = get_pad(1) & SEGA_CTRL_BUTTONS;
+            setAbsolutePlayerDirection( 1, keys_pad2 );
+        }
+        return;
+    }
+
+    // Preserve the original control mappings for three- and four-human-player games.
+
 
     unsigned int keys_pad1 = 0, keys_pad2 = 0;
 
@@ -484,15 +528,9 @@ void changeDirPlayers( u8 num_players, u8 num_human_players ){
             }
         }
     }
+
 }
 
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//
-// void changeDirPlayers(){
-// actualizo la direccion de los jugadores en las intersecciones
-//
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void updateDirPlayers( u8 num_players ){
 
     u16 temp_x, temp_y;
@@ -501,7 +539,7 @@ void updateDirPlayers( u8 num_players ){
     // para todos los jugadores
     for( a = 0; a < num_players; a++ ){
 
-        // si el jugador está activo
+        // si el jugador estÃ¡ activo
         if( player[a].state > 0 && player[a].state < 5 ){
 
             // si hemos cambiado la direccion
@@ -511,7 +549,7 @@ void updateDirPlayers( u8 num_players ){
                 temp_y = (fix32ToInt(player[a].posy)>>3);
 
                 // arriba/abajo cambia a derecha/izquierda solo en las intersecciones
-                if(( player[a].dir == 0 || player[a].dir == 2 ) && (fix32ToInt(player[0].posy)%8 == 0 )){
+                if(( player[a].dir == 0 || player[a].dir == 2 ) && (fix32ToInt(player[a].posy)%8 == 0 )){
 
                     // rellenamos la casilla
                     grid[temp_x][temp_y] = 4*a+1;
@@ -548,7 +586,7 @@ void updateDirPlayers( u8 num_players ){
                     //SND_loadPcm_XGM(0);
                     psgFxPlay(8);
                 }
-                else if(( player[a].dir == 1 || player[a].dir == 3 ) && (fix32ToInt(player[0].posx)%8 == 0 )){
+                else if(( player[a].dir == 1 || player[a].dir == 3 ) && (fix32ToInt(player[a].posx)%8 == 0 )){
 
                     // rellenamos la casilla
                     grid[temp_x][temp_y] = 4*a+2;
