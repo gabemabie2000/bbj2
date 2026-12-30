@@ -7,7 +7,7 @@
 #define players_sprite_index        0
 
 #define speed_0                     0.25
-#define speed_1                     0.75 // 0.75
+#define speed_1                     1.125 // 50% faster than original 0.75
 #define speed_2                     1.5
 
 #define score_paint                 10
@@ -56,7 +56,7 @@ typedef struct{
     u8 ticks;
     u8 segs_obj;
 
-    u8 joy_press;           // si está pulsado el pad
+    u8 joy_press;           // si estÃ¡ pulsado el pad
 
 	// sprite
 	u8 sprite_num;          // numero del sprite
