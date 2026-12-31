@@ -395,10 +395,6 @@ void changeDirPlayers( u8 num_players, u8 num_human_players ){
     }
 
     // Three- and four-human-player games retain the original controls.
-unsigned int keys_pad1 = 0, keys_pad2 = 0;
-
-    // lee el pad
-    keys_pad1 = get_pad(0) & SEGA_CTRL_BUTTONS;
 
     // jugador 1
     if( player[0].state > 0 && player[0].state < 5 ){
