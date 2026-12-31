@@ -369,7 +369,7 @@ static void setAbsolutePlayerDirection( u8 player_index, unsigned int keys ){
             else
                 requested_dir = 3;
 
-            // Ignore direct 180-degree reversals into the player's own trail.
+            // Reject a 180-degree reversal into the player's own trail.
             if( requested_dir != ((player[player_index].dir + 2) & 3) )
                 player[player_index].new_dir = requested_dir;
 
@@ -380,11 +380,11 @@ static void setAbsolutePlayerDirection( u8 player_index, unsigned int keys ){
 
 void changeDirPlayers( u8 num_players, u8 num_human_players ){
 
-    unsigned int keys_pad1 = 0, keys_pad2 = 0;
+    unsigned int keys_pad1 = get_pad(0) & SEGA_CTRL_BUTTONS;
+    unsigned int keys_pad2 = 0;
 
-    // In one- and two-human-player games, use absolute four-way controls.
+    // One or two human players use absolute four-way D-pad controls.
     if( num_human_players <= 2 ){
-        keys_pad1 = get_pad(0) & SEGA_CTRL_BUTTONS;
         setAbsolutePlayerDirection( 0, keys_pad1 );
 
         if( num_human_players == 2 ){
@@ -394,10 +394,8 @@ void changeDirPlayers( u8 num_players, u8 num_human_players ){
         return;
     }
 
-    // Preserve the original control mappings for three- and four-human-player games.
-
-
-    unsigned int keys_pad1 = 0, keys_pad2 = 0;
+    // Three- and four-human-player games retain the original controls.
+unsigned int keys_pad1 = 0, keys_pad2 = 0;
 
     // lee el pad
     keys_pad1 = get_pad(0) & SEGA_CTRL_BUTTONS;
@@ -528,7 +526,15 @@ void changeDirPlayers( u8 num_players, u8 num_human_players ){
             }
         }
     }
+}
 
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//
+// void changeDirPlayers(){
+// actualizo la direccion de los jugadores en las intersecciones
+//
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 }
 
 void updateDirPlayers( u8 num_players ){
@@ -543,6 +549,9 @@ void updateDirPlayers( u8 num_players ){
         if( player[a].state > 0 && player[a].state < 5 ){
 
             // si hemos cambiado la direccion
+            if( player[a].new_dir == ((player[a].dir + 2) & 3) )
+                player[a].new_dir = player[a].dir;
+
             if( player[a].new_dir != player[a].dir ){
 
                 temp_x = (fix32ToInt(player[a].posx)>>3);
